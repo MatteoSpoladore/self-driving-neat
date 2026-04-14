@@ -1,0 +1,8 @@
+Ora, ogni 5 generazioni,
+ vedrai apparire nella tua cartella dei file chiamati neat-checkpoint-4,
+  neat-checkpoint-9, ecc. Se il programma si interrompe, puoi farlo ripartire da 
+  lì sostituendo popolazione = neat.Population(config) con 
+  
+  
+  
+  popolazione = neat.Checkpointer.restore_checkpoint('neat-checkpoint-9').

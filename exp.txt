@@ -1,0 +1,44 @@
+La libreria neat-python stampa questo report alla fine di ogni singola generazione per dirti come stanno andando le cose. Traduciamolo riga per riga, in modo semplice:
+
+1. La panoramica della popolazione
+Population's average fitness: 76.79333 stdev: 129.76462
+
+Average fitness (76.79): È il punteggio medio di tutte le tue 150 auto. Se nel tuo gioco la fitness è calcolata in base ai pixel percorsi o ai frame di sopravvivenza, significa che in media le auto muoiono abbastanza in fretta (punteggio basso).
+
+stdev (129.76): È la "Deviazione Standard", un termine statistico vitale per l'evoluzione. Una deviazione alta (come in questo caso) è un ottimo segno. Significa che la popolazione non è piatta e tutta uguale: hai tantissime auto che si schiantano subito (punteggio zero) e alcune auto geniali che vanno lontanissimo, alzando la media.
+
+2. Il Campione in carica (Il genoma migliore)
+Best fitness: 1116.00000 - size: (2, 8) - species 1 - id 300
+
+Questa è la riga che guarderai più spesso. Ti descrive l'auto migliore dell'intera generazione.
+
+Best fitness (1116): L'auto record ha totalizzato 1116 punti (probabilmente ha percorso moltissima strada o ha fatto diverse curve).
+
+size (2, 8): Ti dice com'è fatto fisicamente il cervello di questa auto. 2 significa che ha 2 nodi attivi (i tuoi 2 output per lo sterzo). 8 significa che ha 8 connessioni (pesi) attive tra i sensori e le ruote. Ti ricordi che prima le avevamo collegate tutte e 10? Questo significa che le mutazioni ne hanno spente due perché le ritenevano inutili!
+
+id 300: È il "nome di battesimo" di questo cervello.
+
+3. La genetica (Metrica avanzata)
+Average adjusted fitness: 0.058
+Mean genetic distance 1.426, standard deviation 0.302
+
+Non preoccuparti troppo di questi numeri. Servono a NEAT per calcolare quanto sono matematicamente diverse le auto tra loro (distanza genetica). Se le auto diventano tutte cloni identici, l'evoluzione si ferma. Questi numeri assicurano che ci sia sempre un po' di "biodiversità" nei pesi.
+
+4. La Tabella delle Specie (Demografia)
+Population of 150 members in 1 species (after reproduction):
+  ID   age  size   fitness   adj fit  stag
+ ====  ===  ====  =========  =======  ====
+    1    7   150   1116.000    0.058     5
+
+Questo è il riassunto demografico. Al momento hai 1 sola specie (ID 1) che contiene tutte le tue 150 auto (size 150).
+Ecco le due colonne critiche da tenere d'occhio:
+
+age (7): Questa specie esiste dalla Generazione 1 (quindi da 7 generazioni, visto che stiamo entrando nella 8).
+
+stag (5): Questo è il numero più importante. Stag sta per "Stagnazione". Significa che sono passate 5 generazioni di fila senza che nessuna auto riuscisse a battere il record di 1116 punti. L'IA è momentaneamente "bloccata" su una curva difficile.
+
+5. Il Timer e lo Status
+Total extinctions: 0
+Generation time: 18.640 sec (14.628 average)
+
+Ti dice che la generazione appena conclusa ha impiegato circa 18 secondi per far schiantare tutte le 150 auto e che per ora nessuna specie si è estinta.
