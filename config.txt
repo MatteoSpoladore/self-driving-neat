@@ -1,44 +1,44 @@
 [NEAT]
 fitness_criterion      = max
-fitness_threshold      = 10000
-pop_size               = 150 
+fitness_threshold      = 50000
+pop_size               = 120
 reset_on_extinction    = False
 no_fitness_termination = False
 
 [DefaultGenome]
-# Nodi e struttura
-num_inputs              = 6
-num_outputs             = 4 
+# Nodi e struttura: 7 radar + velocita + deriva = 9 input; sterzo + gas/freno = 2 output
+num_inputs              = 9
+num_outputs             = 2
 num_hidden              = 0
 initial_connection      = full
 feed_forward            = True
 
 # --- PARAMETRI DI ATTIVAZIONE CONNESSIONI ---
 enabled_default         = True
-enabled_mutate_rate     = 0.01
+enabled_mutate_rate     = 0.02
 
-# Probabilità di aggiungere/rimuovere connessioni e neuroni
-conn_add_prob           = 0.5
-conn_delete_prob        = 0.5
-node_add_prob           = 0.2
-node_delete_prob        = 0.2
+# Probabilita di aggiungere/rimuovere connessioni e neuroni (favorisce crescita topologica)
+conn_add_prob           = 0.45
+conn_delete_prob        = 0.10
+node_add_prob           = 0.35
+node_delete_prob        = 0.05
 
 # Mutazione dei Pesi (Il cuore dell'apprendimento)
 weight_add_prob         = 0.1
 weight_mutate_rate      = 0.8
 weight_replace_rate     = 0.1
-weight_mutate_power     = 0.5
+weight_mutate_power     = 0.45
 weight_init_mean        = 0.0
 weight_init_stdev       = 1.0
-weight_max_value        = 30
-weight_min_value        = -30
+weight_max_value        = 30.0
+weight_min_value        = -30.0
 
-# Funzioni di attivazione (La matematica del neurone)
+# Funzioni di attivazione (tanh produce valori continui in [-1, 1])
 activation_default      = tanh
 activation_mutate_rate  = 0.0
 activation_options      = tanh
 
-# Aggregazione (Come si sommano i segnali dei sensori)
+# Aggregazione
 aggregation_default     = sum
 aggregation_mutate_rate = 0.0
 aggregation_options     = sum
@@ -48,7 +48,7 @@ bias_init_mean          = 0.0
 bias_init_stdev         = 1.0
 bias_max_value          = 30.0
 bias_min_value          = -30.0
-bias_mutate_power       = 0.5
+bias_mutate_power       = 0.45
 bias_mutate_rate        = 0.7
 bias_replace_rate       = 0.1
 
@@ -61,18 +61,19 @@ response_mutate_power   = 0.0
 response_mutate_rate    = 0.0
 response_replace_rate   = 0.0
 
-# Calcolo compatibilità genetica (Serve per dividere le auto in "Specie")
-compatibility_disjoint_coefficient = 1.0
+# Calcolo compatibilita genetica (protegge le nuove topologie in specie dedicate)
+compatibility_disjoint_coefficient = 1.6
 compatibility_weight_coefficient   = 0.5
 
 [DefaultSpeciesSet]
-compatibility_threshold = 3.0
+compatibility_threshold = 2.3
 
 [DefaultStagnation]
 species_fitness_func = max
-max_stagnation       = 20
+max_stagnation       = 15
 species_elitism      = 2
 
 [DefaultReproduction]
 elitism            = 2
-survival_threshold = 0.2
+survival_threshold = 0.25
+min_species_size   = 2

@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# NEAT checkpoints
+neat-checkpoint-*
+checkpoints/
+

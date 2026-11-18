@@ -1,73 +1,68 @@
 # Self-Driving AI (NEAT + Pygame)
 
-Un simulatore in Python dove un'Intelligenza Artificiale impara a guidare un'auto in un circuito 2D partendo da zero. Il progetto utilizza la libreria Pygame per la fisica e il rendering grafico, e la libreria NEAT-Python per l'addestramento tramite algoritmi genetici.
+Un simulatore in Python dove un'Intelligenza Artificiale impara a guidare un'auto su circuiti 2D partendo da zero. Il progetto utilizza **Pygame** per la fisica e il rendering, **NumPy** per la maschera veloce del tracciato e **NEAT-Python** per l'evoluzione neuro-genetica.
 
 ## Caratteristiche Principali
 
-- Evoluzione Genetica: L'IA non è pre-programmata. Impara per tentativi, errori e selezione naturale tramite la mutazione dei pesi delle reti neurali.
-- Sensori Raycasting: L'auto è dotata di radar frontali che calcolano in tempo reale la distanza dai bordi della pista (rappresentati dal colore verde).
-- Guida Dinamica: Il modello controlla 4 output: Sterzo a Sinistra, Sterzo a Destra, Acceleratore e Freno.
-- Sistema a Checkpoint: Implementa traguardi invisibili e un timer di sopravvivenza per costringere l'IA a completare il giro nel minor tempo possibile, evitando comportamenti stagnanti.
+- **Evoluzione Neuro-Genetica (NEAT)**: Le auto evolvono tramite selezione naturale, mutazione dei pesi e crescita della topologia della rete neurale.
+- **Fisica con Aderenza, Sottosterzo e Sovrasterzo**: Frenare o entrare troppo veloci in curva genera deriva e tracce di pneumatici sull'asfalto; il gas in curva può innescare sovrasterzo.
+- **Sensori Raycasting ad Alta Velocita**: 7 sensori radar frontali e laterali (`-75°`, `-45°`, `-20°`, `0°`, `+20°`, `+45°`, `+75°`) basati su maschera booleana precalcolata (risoluzione `1440x810`).
+- **Controllo Continuo (Sterzo + Gas/Freno)**: Output continui `tanh` in `[-1, 1]` per curve morbide, frenate prima dei tornanti e accelerazioni sui rettilinei.
+- **4 Nuovi Circuiti + Piste Originali**:
+  - `1 - Circuito Rapido` (veloce con chicane)
+  - `2 - Circuito Tecnico` (serpentina a S e doppio tornante)
+  - `3 - Circuito Misto` (misto ad alta velocita)
+  - `4 - GP di Monaco` (riproduzione del circuito cittadino di Monte Carlo)
+  - Le piste originali restano archiviate in `piste_originali/` per storico.
+- **Fitness basata su Progresso Reale**: Gate ordinati lungo tutto il circuito, progresso continuo tra un gate e il successivo, bonus velocita e timer anti-stagnazione.
 
-## Installazione e Configurazione
+## Struttura del Progetto
 
-Il progetto è gestito tramite il package manager uv.
-
-1. Inizializza il progetto (se non lo hai già fatto):
-
-   ```bash
-   uv init .
-   ```
-
-2. Aggiungi le dipendenze necessarie:
-
-   ```bash
-   uv add pygame neat-python
-   ```
-
-3. Assicurati che i seguenti file siano presenti nella cartella principale:
-   - simulazione.py: Il codice sorgente principale.
-   - config.txt: Il file di configurazione dei parametri NEAT.
-   - pista.png: L'immagine del tracciato (dimensioni consigliate 1152x648). Il colore dell'erba deve corrispondere al codice RGB (34, 177, 76).
+- `simulazione.py`: Punto di ingresso principale, loop NEAT, HUD e controlli interattivi.
+- `auto.py`: Classe `Auto`, fisica, collisioni sui 4 angoli, raycasting radar, tempi sul giro e rendering.
+- `circuiti.py`: Generatore spline dei circuiti (cordoli, erba a strisce, linea di partenza, gate e maschere) e caricamento piste originali.
+- `telemetria.py`: Visualizzatore live della rete neurale del leader e grafico evoluzione fitness/specie.
+- `config.txt`: Parametri dell'algoritmo NEAT (8 input, 2 output).
+- `piste/`: Immagini PNG dei nuovi circuiti generati.
+- `piste_originali/`: Tracce storiche `pista.png` e `pista_2.png`.
 
 ## Come avviare la simulazione
 
-Per eseguire il progetto utilizzando l'ambiente gestito da uv, digita nel terminale:
+Con `uv`:
 
 ```bash
 uv run simulazione.py
 ```
 
-Nella prima generazione, le auto avranno movimenti casuali e si schianteranno quasi subito. Attraverso le generazioni, i comportamenti migliori verranno selezionati per la riproduzione, portando alla nascita di piloti virtuali sempre più esperti.
+Opzioni da riga di comando:
+
+```bash
+uv run simulazione.py --pista 2 --turbo --generazioni 50
+uv run simulazione.py --pista piste_originali/pista.png
+uv run simulazione.py --headless --generazioni 30
+uv run simulazione.py --salva-checkpoint
+```
+
+## Comandi durante la simulazione
+
+- `1`, `2`, `3`, `4`: Cambia circuito (Rapido / Tecnico / Misto / GP di Monaco) o clicca i pulsanti in alto a destra
+- `5`: Carica la pista originale storica (`piste_originali/pista.png`)
+- `T`: Attiva/Disattiva modalita Turbo (senza limite 60 FPS)
+- `R`: Cambia visualizzazione radar (`Leader` -> `Tutte` -> `Off`)
+- `C`: Mostra/Nascondi i gate di checkpoint lungo il tracciato
+- `N`: Mostra/Nascondi il visualizzatore live della rete neurale del leader
+- `G`: Mostra/Nascondi il grafico dell'evoluzione (Best/Media fitness e specie)
+- `SPAZIO`: Salta alla generazione successiva
+- `ESC`: Esci
 
 ## Architettura della Rete Neurale
 
-Il "cervello" di ogni auto è una rete neurale Feed-Forward così strutturata:
+- **Input (9)**:
+  - 7 distanze radar normalizzate `[0, 1]`
+  - Velocita attuale normalizzata `[0, 1]`
+  - Angolo di deriva normalizzato `[-1, 1]` (sottosterzo / sovrasterzo)
+- **Output (2)**:
+  - `[0]` Sterzo continuo (`-1` destra, `+1` sinistra)
+  - `[1]` Acceleratore / Freno continuo (`-1` freno, `+1` gas)
 
-Input:
-
-- 5 distanze misurate dai radar (angolazioni: -60, -30, 0, 30, 60 gradi).
-- Velocità attuale dell'auto.
-
-Output:
-
-- [0] Forza Sterzata a Sinistra.
-- [1] Forza Sterzata a Destra.
-- [2] Acceleratore.
-- [3] Freno.
-
-La fitness (punteggio di qualità) viene assegnata in base alla velocità mantenuta e al superamento dei checkpoint. Un bonus di 1000 punti viene assegnato per ogni traguardo raggiunto, ricaricando al contempo il tempo a disposizione dell'auto.
-
-## Personalizzazione
-
-Per adattare il codice a una nuova mappa, è necessario modificare i seguenti parametri in simulazione.py:
-
-- self.x e self.y: Coordinate del punto di partenza.
-- self.angolo: Direzione iniziale (es. 90 per il Nord).
-- CHECKPOINTS: Lista di oggetti pygame.Rect che definiscono i traguardi lungo la pista.
-
----
-
-### Nota tecnica su uv
-
-Utilizzando `uv add`, il file `pyproject.toml` e il file `uv.lock` verranno aggiornati automaticamente, garantendo che l'ambiente di esecuzione sia sempre coerente e veloce da ripristinare.
+I checkpoint NEAT non sono tracciati da git (`.gitignore` include `neat-checkpoint-*` e `checkpoints/`) e il salvataggio automatico su disco e disattivato di default (attivabile con `--salva-checkpoint`).
